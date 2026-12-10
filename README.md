@@ -19,7 +19,7 @@
   ![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC?logo=pytest&logoColor=white)
   ![Status](https://img.shields.io/badge/Status-Experimental-F59E0B)
 
-  [Overview](#overview) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Install](docs/INSTALLATION.md) · [Experiments](#experimental-protocols) · [Documentation](#documentation)
+  [Overview](#overview) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Install](#quick-start) · [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) · [Documentation](#documentation)
 </div>
 
 ## Get started
@@ -45,49 +45,88 @@ The project combines two applications:
 
 The platform is designed for local experimentation and reproducible analysis. Model checkpoints, datasets and experimental outputs remain outside Git; users configure their own local paths.
 
+## Research motivation
+
+A food photograph may contain overlapping ingredients, disconnected pieces of the same food and visually similar categories. A useful recognition system must distinguish **where a food is, what it is, and how reliable the available evidence is**. The experts address different aspects of these questions; their scores are not assumed to be comparable or calibrated.
+
+TopoGraph investigates whether topological and relational descriptors can complement conventional spatial overlap and semantic similarity in cross-expert fusion. The current contribution is an inspectable experimental framework, not a demonstrated improvement in recognition accuracy.
+
 ## Architecture
 
 ```mermaid
 flowchart TD
-    I[Food image] --> G[Geometric experts]
-    I --> S[Semantic experts]
-    G --> G1[SAM3 · YOLOE · Mask2Former]
-    S --> S1[Qwen4 · SigLIP2]
-    G1 --> C[Cross-expert region correspondence]
-    S1 --> C
-    C --> T[Geometric and semantic TDA]
-    C --> R[Geometric and semantic step graphons]
-    C --> F[M4 experimental fusion]
-    T --> F
-    R --> F
-    F --> A[Annotation Studio / human review]
-    G1 --> L[Research Lab / evidence inspection]
-    S1 --> L
-    F --> L
+    I[Food image] --> D[Global concept discovery]
+    D --> Q[Qwen4 and SigLIP2]
+    Q --> V[Candidate food vocabulary]
+    V --> S[SAM3 and YOLOE]
+    I --> M[Mask2Former foreground support]
+    S --> C[Cross-expert correspondence]
+    M --> C
+    C --> G[Geometric TDA and graphon descriptors]
+    C --> F[Geometric selection]
+    G --> F
+    F --> R[Regional Qwen4 and SigLIP2 evidence]
+    R --> T[Semantic TDA and graphon descriptors]
+    R --> H[Semantic selection]
+    T --> H
+    H --> O[M4 proposals and review flags]
+    O --> L[Research Lab]
+    O --> A[Annotation Studio]
     L --> E[Scientific Experiment Store V2]
-    A --> D[Local annotated dataset]
+    A --> B[Reviewed local dataset]
 ```
 
-The diagram is a conceptual overview of the implemented research workflow, not a claim that every experiment executes all stages. The modules can also operate independently or reuse compatible saved evidence.
+This is the conceptual full-image M4 workflow. Research Lab also supports independent expert runs, mathematical analysis and compatible saved evidence; Annotation Studio can operate manually without the inference pipeline.
 
 ### Neural experts
 
-| Expert | Role |
+| Expert | Why it is used and what it contributes |
 |---|---|
-| **SAM3** | Text-conditioned region segmentation and mask proposals. |
-| **YOLOE** | Open-vocabulary detection and segmentation; sensitivity to prompts, confidence thresholds and NMS. MobileCLIP is an auxiliary asset; the prompt-free checkpoint is optional. |
-| **Mask2Former (FoodSeg103 checkpoint)** | Native-ID region geometry and continuous food/background support derived from aggregated scores. The current adapter does not map IDs to food names; ID 0 as background is a provisional assumption. |
-| **Qwen4 (via Ollama)** | Generative food-concept discovery, description, localization prompts and regional semantic analysis. |
-| **SigLIP2** | Image–text embeddings, prompt-family comparisons and regional semantic scores. |
+| **SAM3** | Text-conditioned masks: localizes candidate concepts and exposes sensitivity to wording and specificity. |
+| **YOLOE** | Independent open-vocabulary detection and segmentation: supplies complementary proposals and supports threshold and NMS studies. MobileCLIP supports textual prompts; prompt-free weights are optional. |
+| **Mask2Former (FoodSeg103 checkpoint)** | Specialized spatial evidence: supplies native-ID regions and a continuous foreground support field. ID 0 as background is provisional; native IDs are not treated as food labels in M4. |
+| **Qwen4 (Ollama)** | Generative semantic evidence: proposes food concepts globally and supplies regional names, alternatives and descriptions. |
+| **SigLIP2** | Continuous semantic evidence: embeds images and textual prompt families in a common representation space for similarity and relational analysis. |
 
-### Mathematical research
+### Mathematical components
 
-- **Topological Data Analysis:** persistent homology, persistence diagrams, barcodes and Betti curves for geometric and semantic evidence.
-- **Graphons:** finite step-function approximations for relational structures derived from regions and semantic embeddings. These approximations do not establish graph-limit convergence.
-- **Cross-expert correspondence:** region affinities, mask similarity and grouping of proposals from multiple segmenters.
-- **M4 fusion:** experimental heuristic integration of geometric proposals, semantic evidence and mathematical descriptors.
-- **Ablation studies:** baseline, TDA-only, graphons-only and combined variants, with expert-subset studies where supported.
-- **Human-reference evaluation:** annotation-based evaluation to distinguish agreement, stability and segmentation accuracy.
+| Component | Purpose |
+|---|---|
+| Geometric persistent homology | Compare mask structure through connected components and holes across cubical filtrations, complementing pixel overlap. |
+| Semantic persistent homology | Study connectivity and cycles of normalized image/text embeddings and prompt families. |
+| Geometric graphons | Compare finite spatial/color affinity kernels and their relational summaries. |
+| Semantic graphons | Compare neighborhoods in finite affinity kernels built from semantic embeddings. |
+| Region correspondence | Associate candidate regions from different segmenters before comparing or selecting masks. |
+| Ablation framework | Isolate the effects of topology and relational descriptors under controlled inputs. |
+
+The mathematical objects, actual scoring formulas, design rationale and limitations are developed in [Mathematical foundations and heuristic M4](docs/MATHEMATICAL_FOUNDATIONS.md). Finite step kernels do not establish graph-limit convergence, and mathematical similarity is not a substitute for independent accuracy evaluation.
+
+### M4 — experimental fusion
+
+M4 integrates the experts rather than introducing another pretrained neural network. It discovers candidate concepts, associates spatial proposals, selects regional masks and evaluates labels using regional semantic evidence. Persistent homology and graphon descriptors can influence both geometric and semantic scores. The current scores use explicit heuristic weights, not learned parameters or calibrated probabilities. Overlapping regions and uncertain proposals are preserved for review.
+
+```mermaid
+flowchart LR
+    P[Neural proposals] --> G[Geometric fusion]
+    G --> R[Selected regions]
+    R --> S[Semantic fusion]
+    S --> M[M4 masks and labels]
+    M --> H[Human review]
+```
+
+See [Mathematical foundations](docs/MATHEMATICAL_FOUNDATIONS.md) for the equations and [Evidence and ablations](docs/EVIDENCE_AND_ABLATIONS.md) for evaluation procedures. Saving annotations does not train M4 automatically.
+
+### Application and engineering layers
+
+| Component | Responsibility |
+|---|---|
+| Research Lab | Streamlit experimentation, visualizations, comparison, telemetry and evidence reuse. |
+| Annotation Studio | Tkinter human annotation, assisted segmentation, mask editing, revisions and dataset export. |
+| Scientific Experiment Store V2 | Local image and evidence banks, SQLite registry, manifests, provenance, numerical artifacts and study records. |
+| Shared research engines | Reusable model adapters, mathematical functions and fusion logic, independent of the interface. |
+| Configuration and automation | Portable local paths, setup and launch scripts, preflight diagnostics, tests and CI. |
+
+See [Architecture](docs/ARCHITECTURE.md) for code organization and [Scientific Experiment Store V2](docs/SCIENTIFIC_STORE_V2.md) for artifact management.
 
 ## Technology stack
 
@@ -109,33 +148,83 @@ The diagram is a conceptual overview of the implemented research workflow, not a
 
 See the dependency declarations in [requirements-inference.txt](requirements-inference.txt), [requirements-test.txt](requirements-test.txt) and [annotation_studio/requirements.txt](annotation_studio/requirements.txt). These are not a fully locked environment. CPU inference is the current reference configuration; Ollama manages its own execution device.
 
-## Experimental protocols
+## Quick start
 
-The research platform contains 13 numbered protocols with Streamlit pages and command-line entry points.
+**New to TopoGraph?** Follow the [complete Windows installation guide](docs/INSTALLATION.md), then the [step-by-step model download guide](docs/MODELS.md) and [troubleshooting guide](docs/TROUBLESHOOTING.md). The source repository alone does not include neural weights or Ollama. Manual annotation can be installed without them. Full research setup depends on provider access and permission, sufficient hardware and compatible downloads.
 
-| ID | Protocol |
-|---|---|
-| 001 | SAM3 image segmentation |
-| 002 | YOLOE image segmentation and sensitivity |
-| 003 | Mask2Former food foreground analysis |
-| 004 | Qwen4 food recognition |
-| 005 | SigLIP2 semantic analysis |
-| 006 | Geometric persistent homology |
-| 007 | Semantic persistent homology |
-| 008 | Geometric graphon analysis |
-| 009 | Semantic graphon analysis |
-| 010 | Cross-expert region correspondence |
-| 011 | Geometric fusion ablation |
-| 012 | Semantic fusion ablation |
-| 013 | M4 full image fusion |
+### 1. Prerequisites
 
-Explore the [experiment catalog and CLI examples](docs/EXPERIMENTS.md) and [evidence and ablation engine](docs/EVIDENCE_AND_ABLATIONS.md).
+The documented native setup targets Windows and PowerShell. The following is a quick reference; the installation guide is the authoritative step-by-step procedure. Install Git, 64-bit Python 3.13 (including Tcl/Tk for the desktop application), and Ollama if using the Qwen expert. Plan sufficient RAM and disk space for the selected model weights. Large models can require substantially more memory or disk-backed execution than the core software.
 
-### Scientific Experiment Store V2
+### 2. Clone and install
 
-The local experiment store organizes registered images, run configurations, numerical artifacts, masks, embeddings, metrics, figures and provenance. A SQLite registry provides a reconstructible index, while native experiment files remain on disk. SHA-256 identifiers and manifests support integrity checks; historical output layouts remain readable.
+```powershell
+git clone https://github.com/juancaradi/topograph-food-vision.git
+Set-Location topograph-food-vision
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+$root = (Get-Location).Path
+& .\setup.ps1
+Set-Location $root
+```
 
-The lab includes image and evidence banks, experiment catalog, lineage, study planning, descriptive statistics, supervised evaluation, resource monitoring and artifact export. Tensor capture is best effort and depends on model interfaces; it is not guaranteed for every internal representation. Qwen hidden states are not exposed by the current Ollama integration. See [Scientific Experiment Store V2](docs/SCIENTIFIC_STORE_V2.md).
+The setup script creates the standard inference environment and the separate Annotation Studio environment. It installs CPU PyTorch wheels and other dependencies. It does not download neural checkpoints or install Ollama. The manual annotation editor does not require neural checkpoints or Ollama at runtime. See `annotation_studio/setup.ps1` for its separate setup.
+
+### 3. Obtain and configure the models
+
+Follow the [model download guide](docs/MODELS.md) for provider-specific commands, filenames, revision recording and verification against the [historical SHA-256 reference](docs/MODEL_REFERENCE_SHA256.json). Mask2Former weights have no explicit license on the provider card; obtain authorization before using them. Some assets may require authentication, access approval or acceptance of model-specific terms. Check licenses and revisions before downloading or reusing them. The repository does not redistribute weights, datasets or Ollama model files.
+
+Copy the public template to a local configuration (if you do not already have one):
+
+```powershell
+# Run from the repository root.
+if (-not (Test-Path .\config.local.json)) {
+    Copy-Item .\config.example.json .\config.local.json
+}
+notepad .\config.local.json
+```
+
+The local configuration supports independent absolute paths for each model and for Ollama, or relative paths using the repository and model root. `config.local.json` is ignored by Git. For external Python environments and explicit config selection, see [Configuration](docs/CONFIGURATION.md).
+
+### 4. Verify the installation
+
+```powershell
+& .\.venv\Scripts\Activate.ps1
+python .\topograph_config.py --json
+& .\scripts\preflight.ps1
+& .\scripts\test.ps1
+```
+
+Preflight checks resource presence and dependency availability; it does not perform model inference or verify checkpoint identity. The optional prompt-free YOLOE checkpoint is not required for the standard pipeline.
+
+If the Qwen expert is needed and the configured Ollama server is local but not already running, start it in a separate terminal from the repository root:
+
+```powershell
+& .\scripts\start_ollama.ps1
+```
+
+Check preflight again after Ollama is available. A remote Ollama endpoint must be started independently.
+
+### 5. Launch the applications
+
+Run the following commands from the repository root in separate terminals:
+
+**Research Lab**
+
+```powershell
+& .\scripts\launch_lab.ps1
+```
+
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501). Select a module, upload or select an image, configure the experiment and inspect live or historical results. For memory-intensive experiments, run experts sequentially.
+
+**Annotation Studio**
+
+```powershell
+& .\scripts\launch_studio.ps1
+```
+
+Building the Windows executable is optional; see the [installation guide](docs/INSTALLATION.md). Assisted inference uses the configured main inference environment and model assets. The source repository does not include a precompiled executable.
+
+For CLI runs and scientific experiments, see [Experiments](docs/EXPERIMENTS.md). For custom paths or existing environments, see [Configuration](docs/CONFIGURATION.md).
 
 ## Repository structure
 
@@ -166,32 +255,37 @@ Local `config.local.json`, virtual environments, compiled executables, model wei
 
 ## Validation and research status
 
-**Experimental research software, not a production-validated food recognition system.**
+**Experimental research software, not a production-validated food recognition system.** Local Windows testing after Portability V1 recorded 69 passed tests and one skipped symbolic-link test. The Streamlit server started and the desktop executable was built. This does not establish exhaustive GUI functionality, real-checkpoint recognition accuracy or fresh-clone reproducibility. See [Validation](docs/VALIDATION.md).
 
-The local Windows validation after Portability V1 recorded 69 passing tests, zero failures and one skipped test (symbolic-link creation unavailable). The original 66 tests passed. The Windows desktop executable built successfully and the application process responded; the Research Lab server also started. These observations do not establish real-checkpoint inference accuracy, exhaustive GUI functionality or fresh-install reproducibility. GitHub Actions is configured for core tests; remote CI results are not claimed here.
-
-M4 is a heuristic research fusion engine, not a trained supervised model. Model agreement and confidence are not equivalent to accuracy, and the benefit of persistent homology and graphons remains a research hypothesis. Independent human annotations, matched baselines and ablation studies are needed to assess effectiveness. Supervised adaptive fusion, dataset-level generalization and calibrated weight/volume estimation remain future work.
+M4 is heuristic; improved accuracy, learned fusion, dataset-level generalization and calibrated physical weight or volume estimation remain research objectives. Human annotations and controlled evaluation are necessary to assess the mathematical contribution.
 
 ## Documentation
 
-**For users** — read in this order:
+**For installation:** start with the [installation guide](docs/INSTALLATION.md). Follow the model guide when prompted; the remaining references are optional for basic setup.
 
-1. [Installation](docs/INSTALLATION.md): the single setup and launch procedure.
-2. [Models](docs/MODELS.md): download or import model assets when instructed by the installation guide.
-
-Optional references: [Configuration](docs/CONFIGURATION.md) for custom paths and external environments, [Troubleshooting](docs/TROUBLESHOOTING.md) for errors, and [model reference hashes](docs/MODEL_REFERENCE_SHA256.json) for checkpoint identity.
-
-**For researchers and contributors** — not required for installation:
-
-| Reference | When to use it |
+| Reference | Purpose |
 |---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Understand the implementation and mathematical pipeline |
-| [Experiments](docs/EXPERIMENTS.md) | Run and interpret the 13 protocols |
-| [Evidence and ablations](docs/EVIDENCE_AND_ABLATIONS.md) | Compare variants and inspect experimental artifacts |
-| [Scientific Store V2](docs/SCIENTIFIC_STORE_V2.md) | Manage evidence, provenance, studies and integrity |
-| [Validation](docs/VALIDATION.md) | Review historical checks and remaining limitations |
-| [Roadmap](docs/ROADMAP.md) | Plan future research and engineering |
-| [Team workflow](docs/TEAM_WORKFLOW.md) | Coordinate team work |
+| [Installation](docs/INSTALLATION.md) | Complete setup, verification and first launch |
+| [Models](docs/MODELS.md) | Authorized downloads, checkpoint filenames and model setup |
+| [Configuration](docs/CONFIGURATION.md) | Custom model paths, datasets and environments |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common installation and runtime problems |
+| [Model reference hashes](docs/MODEL_REFERENCE_SHA256.json) | Historical checkpoint identity reference |
+
+**For research and development:** these documents are not prerequisites for installation.
+
+| Reference | Purpose |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Software structure, shared engines and interfaces |
+| [Mathematical foundations and heuristic M4](docs/MATHEMATICAL_FOUNDATIONS.md) | Neural evidence, mathematical definitions, exact heuristic scoring and research rationale |
+| [Experiments](docs/EXPERIMENTS.md) | Complete numbered protocol catalog, CLI and experimental workflows |
+| [Evidence and ablations](docs/EVIDENCE_AND_ABLATIONS.md) | Controlled comparisons, artifacts and reviewed-reference evaluation |
+| [Scientific Store V2](docs/SCIENTIFIC_STORE_V2.md) | Storage, indexing, provenance and studies |
+| [Validation](docs/VALIDATION.md) | Recorded checks and limitations |
+| [Roadmap](docs/ROADMAP.md) | Future work |
+| [Team workflow](docs/TEAM_WORKFLOW.md) | Research collaboration |
+| [Contributing](CONTRIBUTING.md) | Contribution and review practices |
+| [Local data](data/README.md) · [Local models](models/README.md) | Directory-specific guidance |
+| [Pull request template](.github/pull_request_template.md) | Change reporting and review |
 
 ## Contributing and licensing
 
