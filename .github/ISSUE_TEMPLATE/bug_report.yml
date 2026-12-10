@@ -1,0 +1,16 @@
+name: Error de software
+description: Reportar un fallo reproducible
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos, entorno y mensaje de error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado y observado
+    validations:
+      required: true

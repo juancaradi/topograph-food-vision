@@ -1,0 +1,21 @@
+name: Experimento de investigación
+description: Hipótesis, método y evaluación
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hipótesis y fundamento matemático
+    validations:
+      required: true
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Datos, baseline, métricas y protocolo de validación
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Entregable y criterios de aceptación (incluya resultados negativos)
+    validations:
+      required: true

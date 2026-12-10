@@ -1,0 +1,21 @@
+{
+  "paths": {
+    "models": "models",
+    "dataset": "data/TopoGraphDataset",
+    "inference_python": null
+  },
+  "models": {
+    "sam3": "sam3/sam3.pt",
+    "yoloe": "yoloe/yoloe-11s-seg.pt",
+    "yoloe_prompt_free": "yoloe/yoloe-11s-seg-pf.pt",
+    "mobileclip": "yoloe/mobileclip_blt.ts",
+    "mask2former": "mask2former/foodseg103/mask2former",
+    "siglip2": "siglip2/siglip2-base-patch16-224"
+  },
+  "ollama": {
+    "executable": null,
+    "models_directory": null,
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen4:35b-a3b-q4_K_M"
+  }
+}

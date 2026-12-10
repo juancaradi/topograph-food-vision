@@ -1,0 +1,25 @@
+# PyTorch and torchvision are installed separately from the CPU wheel index.
+transformers==4.57.4
+ultralytics==8.4.226
+sentencepiece==0.2.3
+numpy>=1.26,<3
+scipy>=1.14,<2
+Pillow>=10,<14
+pandas>=2.2,<4
+requests>=2.31,<3
+streamlit>=1.56,<2
+plotly>=5.24,<7
+scikit-learn>=1.5,<2
+opencv-python>=4.10,<6
+safetensors
+huggingface-hub>=0.34,<1
+ftfy
+regex
+einops
+timm
+gudhi>=3.11
+ripser>=0.6.12
+pytest>=8,<10
+
+psutil>=5.8
+matplotlib>=3.3

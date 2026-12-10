@@ -1,0 +1,15 @@
+name: Tarea de desarrollo
+description: Funcionalidad o mejora técnica
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo y alcance
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación y pruebas
+    validations:
+      required: true
