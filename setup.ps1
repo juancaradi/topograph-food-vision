@@ -36,7 +36,7 @@ try {
 Assert-Native
 & $python -m pip check
 Assert-Native
-& $python -c "import sentencepiece,transformers,torch,torchvision,ultralytics,gudhi,ripser,streamlit,pytest; print('PyTorch',torch.__version__,'Transformers',transformers.__version__,'Ultralytics',ultralytics.__version__)"
+& $python -c "import sentencepiece,transformers,torch,torchvision,ultralytics,gudhi,ripser,streamlit,pytest,clip; assert callable(clip.tokenize); print('PyTorch',torch.__version__,'Transformers',transformers.__version__,'Ultralytics',ultralytics.__version__)"
 Assert-Native
 if (-not $SkipStudio) { & (Join-Path $root 'annotation_studio\setup.ps1') }
 Write-Host 'Instalacion terminada. Ejecute scripts\test.ps1 y scripts\preflight.ps1.'

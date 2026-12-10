@@ -15,7 +15,7 @@ for p in required+optional:
     ok=p.is_file() and p.stat().st_size>0
     print(('OK' if ok else 'MISSING (optional)' if p in optional else 'MISSING'),p)
     if not ok and p in required:failed.append(str(p))
-for name in ['torch','transformers','ultralytics','sentencepiece','streamlit','gudhi','ripser']:
+for name in ['torch','transformers','ultralytics','clip','sentencepiece','streamlit','gudhi','ripser']:
     ok=importlib.util.find_spec(name) is not None; print('OK' if ok else 'MISSING',name)
     if not ok:failed.append(name)
 try:

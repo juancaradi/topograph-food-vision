@@ -28,30 +28,112 @@ def display_json(obj):
     elif isinstance(obj,list): st.write(' · '.join(map(str,obj)))
     else: st.write(obj)
 
-def gallery(folder,key):
+def render_preview(path, caption, max_edge=1400, native=False):
+    from lab.image_preview import preview_png, preview_html
+    try:
+        data=preview_png(path,max_edge)
+    except (OSError,ValueError,Image.DecompressionBombError) as exc:
+        st.error(f'No se puede abrir {path.name}: {exc}')
+        return False
+    if native:
+        st.image(data,caption=caption,width='stretch')
+    else:
+        st.markdown(preview_html(data,caption),unsafe_allow_html=True)
+        st.caption(caption)
+    return True
+
+
+def gallery(folder,key,food_only=False):
     files=images(folder)
-    if not files: st.info('No hay imágenes para esta ejecución. Los diagnósticos pueden contener solo matrices y tablas.'); return
-    folders=sorted({str(p.parent.relative_to(folder)) for p in files}); group=st.selectbox('Carpeta de imágenes',['Todas']+folders,key=f'{key}_group'); files=[p for p in files if group=='Todas' or str(p.parent.relative_to(folder))==group]; labels=[str(p.relative_to(folder)) for p in files]; ident=f'{key}_sel_{group}'; idxkey=ident+'_index'
-    if idxkey not in st.session_state: st.session_state[idxkey]=0
-    idx=min(st.session_state[idxkey],len(files)-1)
+    if food_only:
+        from lab.instance_preview import segmentation_images
+        files=segmentation_images(folder,files)
+    if not files:
+        st.info('No hay imágenes para esta ejecución. Los diagnósticos pueden contener solo matrices y tablas.')
+        return
+    key=f'{key}_gallery_v3' if food_only else f'{key}_gallery_v2'
+    folders=sorted({p.parent.relative_to(folder).as_posix() for p in files})
+    group=st.selectbox('Carpeta de imágenes',['Todas']+folders,key=key+'_group',format_func=lambda v:'Resultados principales' if v=='.' else v)
+    files=[p for p in files if group=='Todas' or p.parent.relative_to(folder).as_posix()==group]
+    labels=[p.relative_to(folder).as_posix() for p in files]
+    ident=f'{key}_{group}'
+    # Store only the selected label. Clamp stale state before widget creation.
+    if st.session_state.get(ident) not in labels:
+        st.session_state[ident]=next((x for x in labels if x=='segmentation_labels.png'),labels[0])
     def move(delta):
-        st.session_state[idxkey]=(st.session_state.get(idxkey,0)+delta)%len(files); st.session_state[ident]=labels[st.session_state[idxkey]]
-    a,b,c=st.columns([1,4,1]); a.button('‹ Anterior',key=ident+'_prev',on_click=move,args=(-1,)); c.button('Siguiente ›',key=ident+'_next',on_click=move,args=(1,));
-    def changed(): st.session_state[idxkey]=labels.index(st.session_state[ident])
-    chosen=b.selectbox('Imagen',labels,index=idx,key=ident,on_change=changed); idx=labels.index(chosen); st.session_state[idxkey]=idx
-    st.image(str(files[idx]),caption=f'{idx+1}/{len(files)} · {chosen}',use_container_width=True)
-    if len(files)>1:
-        with st.expander('Comparar dos imágenes lado a lado'):
-            other=st.selectbox('Segunda imagen',labels,index=(idx+1)%len(labels),key=ident+'_compare')
-            c1,c2=st.columns(2); c1.image(str(files[idx]),caption=chosen,use_container_width=True); c2.image(str(files[labels.index(other)]),caption=other,use_container_width=True)
-    with st.expander('Miniaturas de la selección',expanded=False):
-        for start in range(0,len(files),4):
+        current=st.session_state.get(ident,labels[0])
+        idx=labels.index(current) if current in labels else 0
+        st.session_state[ident]=labels[(idx+delta)%len(labels)]
+    a,b=st.columns(2)
+    a.button('‹ Anterior',key=ident+'_prev',on_click=move,args=(-1,))
+    b.button('Siguiente ›',key=ident+'_next',on_click=move,args=(1,))
+    chosen=st.selectbox('Imagen',labels,key=ident)
+    idx=labels.index(chosen)
+    native=st.checkbox('Usar visor nativo de Streamlit',False,key=ident+'_native',help='Alternativa al visor integrado si el navegador no muestra la imagen.')
+    render_preview(files[idx],f'{idx+1}/{len(files)} · {chosen}',native=native)
+    if st.checkbox('Comparar dos imágenes',False,key=ident+'_show_compare') and len(files)>1:
+        other=st.selectbox('Segunda imagen',labels,index=(idx+1)%len(labels),key=ident+'_compare')
+        c1,c2=st.columns(2)
+        with c1: render_preview(files[idx],chosen,max_edge=900,native=native)
+        with c2: render_preview(files[labels.index(other)],other,max_edge=900,native=native)
+    if st.checkbox('Mostrar miniaturas',False,key=ident+'_show_thumbs'):
+        page_size=8
+        pages=(len(files)+page_size-1)//page_size
+        page=st.selectbox('Página de miniaturas',range(pages),format_func=lambda n:f'{n+1}/{pages}',key=ident+'_page')
+        start=page*page_size
+        for row in range(start,min(start+page_size,len(files)),4):
             cols=st.columns(4)
-            for j,p in enumerate(files[start:start+4]):
+            for j,p in enumerate(files[row:min(row+4,start+page_size)]):
                 with cols[j]:
-                    st.image(str(p),caption=p.name,use_container_width=True)
-                    def pick(i=start+j): st.session_state[idxkey]=i; st.session_state[ident]=labels[i]
-                    st.button('Ver',key=f'{ident}_thumb{start+j}',on_click=pick)
+                    render_preview(p,p.name,max_edge=280,native=native)
+                    def pick(i=row+j): st.session_state[ident]=labels[i]
+                    st.button('Ver',key=f'{ident}_thumb{row+j}',on_click=pick)
+
+def instance_gallery(folder,key):
+    from lab.instance_preview import load_instances,instance_image
+    from lab.image_preview import preview_image_png,preview_html
+    try:
+        data=load_instances(folder)
+    except (OSError,ValueError,KeyError,zipfile.BadZipFile) as exc:
+        st.error(f'No se pueden recuperar las instancias: {exc}')
+        return
+    rgb,masks,ids,scores,boxes,classes=data
+    if not len(masks):
+        st.info('No se detectaron instancias individuales.'); return
+    counts=np.bincount(ids,minlength=len(classes))
+    choices=[int(i) for i in np.flatnonzero(counts)]
+    c=st.selectbox('Alimento',choices,format_func=lambda i:f'{classes[i]} · {counts[i]} instancias',key=key+'_class')
+    indices=np.flatnonzero(ids==c).tolist()
+    ident=f'{key}_instance_{c}'
+    if st.session_state.get(ident) not in indices: st.session_state[ident]=indices[0]
+    def move(delta):
+        pos=indices.index(st.session_state[ident]); st.session_state[ident]=indices[(pos+delta)%len(indices)]
+    a,b=st.columns(2)
+    a.button('‹ Instancia anterior',key=ident+'_prev',on_click=move,args=(-1,))
+    b.button('Instancia siguiente ›',key=ident+'_next',on_click=move,args=(1,))
+    i=st.selectbox('Instancia',indices,format_func=lambda j:f'{indices.index(j)+1}/{len(indices)} · ID {j} · {scores[j]:.4f}',key=ident)
+    mode=st.radio('Vista de instancia',['Superposición con etiqueta','Superposición','Máscara binaria','Alimento aislado','Recorte aislado'],key=key+'_mode')
+    st.caption(f'{classes[c]} · Instancia {indices.index(i)+1}/{len(indices)} · ID {i} · Confianza {scores[i]:.4f} · Área {int(masks[i].sum())} px²')
+    native=st.checkbox('Usar visor nativo para instancias',False,key=key+'_native')
+    def show(j,max_edge=1400):
+        label=f'{classes[c]} · ID {j} · {scores[j]:.4f}'
+        png=preview_image_png(instance_image(data,j,mode),max_edge,nearest=mode=='Máscara binaria')
+        if native: st.image(png,caption=label,width='stretch')
+        else: st.markdown(preview_html(png,label),unsafe_allow_html=True); st.caption(label)
+    show(i)
+    st.write('Caja xyxy:',[round(float(v),4) for v in boxes[i]])
+    if st.checkbox('Mostrar miniaturas de instancias',False,key=key+'_thumbs'):
+        page=st.selectbox('Página de instancias',range((len(indices)+7)//8),format_func=lambda p:f'{p+1}/{(len(indices)+7)//8}',key=ident+'_page')
+        batch=indices[page*8:(page+1)*8]
+        for start in range(0,len(batch),4):
+            cols=st.columns(4)
+            for col,j in zip(cols,batch[start:start+4]):
+                with col:
+                    show(j,280)
+                    def pick(j=j): st.session_state[ident]=j
+                    st.button('Ver instancia',key=f'{ident}_pick_{j}',on_click=pick)
+    st.caption('Vistas reconstruidas desde original.png y masks.npz; no se modifica la evidencia ni se ejecuta el modelo.')
+
 
 def segmentation(folder):
     for p in (folder/'predictions.csv',folder/'native_predictions.csv',folder/'coverage.json'):
@@ -142,7 +224,13 @@ def siglip(folder):
 
 def results(folder,model):
     key=str(folder); st.markdown('<div class="tg-label">VISUAL EVIDENCE / ANALYTICS</div>',unsafe_allow_html=True); left,right=st.columns([1,1.15]);
-    with left: gallery(folder,key)
+    with left:
+        food_only=model in ('SAM 3','YOLOE','Mask2Former')
+        if food_only and (folder/'masks.npz').is_file() and (folder/'original.png').is_file() and (folder/'instances.csv').is_file() and model in ('SAM 3','YOLOE'):
+            view=st.radio('Evidencia visual',['Imagen y máscaras por clase','Instancias individuales'],horizontal=True,key=key+'_visual_mode')
+            if view=='Instancias individuales': instance_gallery(folder,key+'_instances')
+            else: gallery(folder,key,food_only=True)
+        else: gallery(folder,key,food_only=food_only)
     with right:
         if (folder/'error.txt').exists(): st.error('Ejecución incompleta'); st.code((folder/'error.txt').read_text(encoding='utf8'))
         if model in ('SAM 3','YOLOE','Mask2Former'): segmentation(folder)
@@ -165,9 +253,10 @@ def results(folder,model):
                 d=table(p); dfshow(d); plot(d,'task',['wall_s'] if 'wall_s' in d else [],'Tiempo por consulta (s)')
             else:
                 a=read(p); d=pd.DataFrame([{'stage':k,'seconds':v} for k,v in a.items() if isinstance(v,(int,float))]); dfshow(d); plot(d,'stage',['seconds'],'Tiempos registrados (s)')
+                st.caption('Los tiempos total_s y tensor_capture_s pueden incluir etapas ya medidas. No sumar todas las filas; las ejecuciones antiguas pueden incluir preparación extraordinaria del entorno.')
     from lab.evidence_view import render_evidence
     render_evidence(folder,key+'_evidence')
-    with st.expander('Archivos técnicos y exportación'):
+    if st.checkbox('Mostrar archivos técnicos y exportación',False,key=key+'_show_technical'):
         files=sorted(p for p in folder.rglob('*') if p.is_file()); f=st.selectbox('Archivo',files,format_func=lambda p:str(p.relative_to(folder)),key=key+'_file') if files else None
         if f:
             if f.suffix=='.json': st.json(read(f),expanded=False)

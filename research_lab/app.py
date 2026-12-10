@@ -1,5 +1,7 @@
 """TopoGraph Food Vision — local experimental laboratory."""
 import sys,subprocess,os,hashlib
+# Must precede imports that may transitively import Ultralytics.
+os.environ['YOLO_AUTOINSTALL']='false'
 from pathlib import Path
 import streamlit as st
 from PIL import Image
@@ -114,8 +116,14 @@ else:
     if needs_prompts: opts['concepts']=concepts(st.text_area('Conceptos del segmentador (en inglés, separados por coma)',default))
     if task=='sensitivity': opts['variants']=concepts(st.text_area('Variantes individuales','rice, white rice, cooked rice, cooked white rice, fried plantain'))
     if model in ('SAM 3','YOLOE') or task in ('semantics_to_geometry','geometry_to_semantics'):
-        a,b,c=st.columns(3); opts['confidence']=a.slider('Confianza mínima',.01,.95,.25,.01); opts['size']=b.selectbox('Resolución',[644,896,1008] if model=='SAM 3' or opts.get('segmenter')=='SAM 3' else [640,512,768]); opts['agnostic']=c.checkbox('NMS agnóstico (YOLOE)',True); opts['iou']=c.slider('IoU NMS (YOLOE)',.1,.95,.7,.05)
-    st.caption('No se modifican pesos ni se actualizan dependencias durante la inferencia.')
+        segmenter=opts.get('segmenter',model)
+        cols=st.columns(3 if segmenter=='YOLOE' else 2)
+        opts['confidence']=cols[0].slider('Confianza mínima',.01,.95,.25,.01)
+        opts['size']=cols[1].selectbox('Resolución',[644,896,1008] if segmenter=='SAM 3' else [640,512,768])
+        if segmenter=='YOLOE':
+            opts['agnostic']=cols[2].checkbox('NMS agnóstico (YOLOE)',True)
+            opts['iou']=cols[2].slider('IoU NMS (YOLOE)',.1,.95,.7,.05)
+    st.caption('No se entrenan ni modifican pesos. La instalación automática de paquetes de Ultralytics está desactivada; si falta una dependencia, ejecute setup.ps1.')
     if st.button('Ejecutar experimento',type='primary',use_container_width=True):
         if source is None: st.error('Carga una imagen antes de ejecutar.')
         elif needs_prompts and not opts['concepts']: st.error('Ingrese conceptos para el segmentador.')

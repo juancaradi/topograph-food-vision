@@ -6,7 +6,7 @@ from lab.history import table
 
 
 def render_evidence(out,key):
-    with st.expander('Evidencia reproducible · telemetría y figuras',expanded=False):
+    if st.checkbox('Mostrar evidencia reproducible · telemetría y figuras',False,key=key+'_show'):
         if not (out/'manifest.json').exists():st.info('Esta ejecución no tiene manifiesto de evidencia.');return
         m=read(out/'manifest.json');st.metric('Archivos indexados',len(m['files']));st.caption(f"{m['total_bytes']/2**20:.2f} MiB · SHA-256 por archivo; execution.log se cierra externamente.")
         for name in ('evidence_status.json','telemetry/summary.json'):
@@ -22,5 +22,7 @@ def render_evidence(out,key):
         if idx.exists():
             obj=read(idx);figs=obj['figures'];st.caption(f"Figuras exportadas: {len(figs)}; pendientes por límite: {len(obj.get('skipped_due_to_limit',[]))}")
             if figs:
-                i=st.selectbox('Figura',range(len(figs)),format_func=lambda i:figs[i]['source'],key=key+'_figure');r=figs[i];st.image(str(out/'figures'/r['png']),use_container_width=True);st.download_button('Descargar SVG',(out/'figures'/r['svg']).read_bytes(),file_name=r['svg'],key=key+'_svg')
+                i=st.selectbox('Figura',range(len(figs)),format_func=lambda i:figs[i]['source'],key=key+'_figure');r=figs[i];
+                from lab.views import render_preview
+                render_preview(out/'figures'/r['png'],r['source']);st.download_button('Descargar SVG',(out/'figures'/r['svg']).read_bytes(),file_name=r['svg'],key=key+'_svg')
         st.download_button('Descargar manifiesto',(out/'manifest.json').read_bytes(),file_name='manifest.json',key=key+'_manifest')

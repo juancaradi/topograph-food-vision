@@ -1,10 +1,19 @@
 import time,os
+# Also protect direct/CLI calls, not only the Streamlit launcher.
+os.environ['YOLO_AUTOINSTALL']='false'
 import numpy as np
 from PIL import Image
 from lab.core import *
 
 def run(model,source,out,opts):
     import torch
+    if model=='SAM 3' or not opts.get('prompt_free',False):
+        try:
+            import clip
+            if not callable(getattr(clip,'tokenize',None)):
+                raise ImportError('clip.tokenize unavailable')
+        except ImportError as exc:
+            raise RuntimeError('Falta CLIP de Ultralytics. Instale requirements-inference.txt antes de la inferencia.') from exc
     from experiments.tensor_capture import Capture
     capture=Capture(out)
     start=time.perf_counter(); t=start; im=Image.open(source).convert('RGB'); h,w=im.height,im.width
@@ -47,4 +56,9 @@ def run(model,source,out,opts):
         except (AttributeError,IndexError,TypeError):capture.save('YOLOE head unavailable',None)
         t=time.perf_counter(); r=p.predict(str(source),device='cpu',conf=opts['confidence'],imgsz=opts.get('size',640),agnostic_nms=opts.get('agnostic',True),iou=opts.get('iou',.7),retina_masks=True,verbose=False,save=False)[0]; collect(r); timing['prediction_s']=time.perf_counter()-t; del p,r
     capture.finish()
-    result=mask_bundle(out,im,names,masks,ids,conf,boxes); timing['total_s']=time.perf_counter()-start; dump(out/'timing.json',timing); return result
+    timing['tensor_capture_s']=capture.seconds  # overlaps some stages; not additive
+    t=time.perf_counter()
+    result=mask_bundle(out,im,names,masks,ids,conf,boxes)
+    timing['artifact_output_s']=time.perf_counter()-t
+    timing['total_s']=time.perf_counter()-start
+    dump(out/'timing.json',timing); return result
