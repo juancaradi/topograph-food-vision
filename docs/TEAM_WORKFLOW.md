@@ -1,26 +1,29 @@
-# Trabajo colaborativo
+# Team workflow
 
-GitHub Projects es el tablero vivo; no guardar asignaciones duplicadas en archivos. Crear un proyecto de equipo `TopoGraph — Research & Development`, añadir Issues y Pull Requests del repositorio. Configurar campos: Status, Assignees, Priority, Iteration (1 semana), Area, Estimate y Milestone. Vistas: Kanban agrupado por Status, Sprint actual filtrado por Iteration, tabla agrupada por Assignee, roadmap por entrega. Estados: Backlog, Ready, In progress, In review, Done. Usar etiqueta blocked para impedimentos.
+Use GitHub Projects as the live board; avoid duplicating assignments in files. Suggested team project: `TopoGraph — Research & Development`, with repository Issues and Pull Requests. Suggested fields: Status, Assignees, Priority, Iteration (one week), Area, Estimate and Milestone. Views: Kanban by Status, current sprint filtered by Iteration, table by Assignee and milestone roadmap. Statuses: Backlog, Ready, In progress, In review, Done. Use a `blocked` label for impediments.
 
-## Responsabilidades sugeridas (asignar nombres en GitHub)
-- Infraestructura: instalación, registro de modelos, integración y CI.
-- Visión: segmentadores, Qwen/SigLIP, inferencia integral y latencia.
-- Matemáticas: descriptores, TDA, graphons, estabilidad y ablaciones.
-- Datos e interfaz: anotaciones, revisión, usabilidad, exportación y control de calidad.
-- Entrenamiento y evaluación: splits, baselines, checkpoints, análisis de resultados.
+## Suggested responsibilities
 
-## Cadencia semanal
-Planificación: acordar objetivo de la semana, seleccionar Issues pequeños, responsable y criterios. Seguimiento breve: actualizar tablero y comentar bloqueos. Revisión final: mostrar PRs integrados y evidencias reales; retrospectiva: decidir qué mejorar y mover trabajo pendiente a la siguiente iteración. No medir productividad por commits.
+- Infrastructure: setup, model registry, integration and CI.
+- Vision: segmenters, Qwen/SigLIP, integrated inference and latency.
+- Mathematics: descriptors, TDA, graphons, stability and ablation.
+- Data and interface: annotations, review, usability, export and quality control.
+- Training and evaluation: splits, baselines, checkpoints and results analysis.
 
-## Primer backlog sugerido
-| Título | Área | Prioridad | Criterio de aceptación |
+## Weekly cadence
+
+Agree on a weekly goal; select small Issues with owners and acceptance criteria. Update the board and report blockers. At the review, demonstrate integrated PRs and real evidence; use a retrospective to improve the process and move unfinished work into the next iteration. Do not measure productivity by commit count.
+
+## Suggested initial backlog
+
+| Task | Area | Priority | Acceptance criteria |
 |---|---|---|---|
-| Instalación desde repositorio limpio | Infra | Alta | Windows inicia ambas interfaces, preflight y tests |
-| Inferencia M4 con una imagen nueva | Visión | Alta | Salidas de etapas, predicción y telemetría guardadas |
-| Verificar Annotation Studio en Windows | Interfaz | Alta | Manual, M4, edición, guardado, EXE |
-| Protocolo de anotación de porciones | Datos | Alta | Etiquetas, casos ambiguos, revisiones y splits documentados |
-| Métricas por región y experto | Evaluación | Alta | Comparar a anotaciones humanas sin confundir acuerdo y exactitud |
-| Construir baseline entrenable | ML | Media | Pesos aprendidos, checkpoint y validación separada |
-| Ablación TDA/graphons | Matemáticas | Media | Comparación en conjunto independiente con mismo presupuesto |
+| Clean-clone installation | Infrastructure | High | Windows starts both interfaces; preflight and tests |
+| M4 inference on a new image | Vision | High | Stage outputs, prediction and telemetry saved |
+| Windows Annotation Studio | Interface | High | Manual, M4, editing, saving and EXE |
+| Portion annotation protocol | Data | High | Labels, ambiguous cases, revisions and splits documented |
+| Per-region and per-expert metrics | Evaluation | High | Human-reference comparison; agreement distinguished from accuracy |
+| Trainable baseline | ML | Medium | Learned weights, checkpoint and separate validation |
+| TDA/graphon ablation | Mathematics | Medium | Independent evaluation under equal budgets |
 
-Los responsables concretos y estimaciones se deciden en planificación; no están inventados en esta tabla.
+Assign actual owners and estimates during planning; this is not a record of current assignments.

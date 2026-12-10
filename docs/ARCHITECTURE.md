@@ -1,28 +1,28 @@
-# Arquitectura
+# Architecture
 
 ```mermaid
 flowchart TD
   A[Research Lab / Streamlit] --> W[Module worker]
-  W --> E[Adaptadores neuronales]
+  W --> E[Neural adapters]
   W --> M[M4 Live]
   B[Annotation Studio] --> E
   B --> M[M4 Live]
   E --> M
-  M --> T[TDA espacial y semántica]
-  M --> G[Graphons escalonados]
-  T --> P[Selección heurística]
+  M --> T[Spatial and semantic TDA]
+  M --> G[Step graphons]
+  T --> P[Heuristic selection]
   G --> P
   P --> B
-  B --> D[Dataset supervisado local]
-  D -. futuro .-> L[Training Engine]
+  B --> D[Local supervised dataset]
+  D -. future .-> L[Training Engine]
 ```
 
-- `research_lab/lab`: interfaz, historial, telemetría y manejo de artefactos.
-- `research_lab/experiments`: adaptadores, diagnósticos reproducibles y pipeline M4. Los módulos matemáticos contienen funciones reutilizables y ejecutores de análisis y ablación que consumen inferencias nuevas o salidas guardadas compatibles. El motor original M4 se comparte con Annotation Studio. Véase [inventario de módulos](EXPERIMENTS.md).
-- `research_lab/tgfv`: homología persistente y grafos/graphons. El prototipo de entrenamiento sintético anterior no forma parte del producto activo; el nuevo entrenamiento se desarrollará contra el dataset real.
-- `annotation_studio/studio`: editor, conceptos, almacenamiento versionado, métricas y contribuciones. `engine_worker.py` se ejecuta con el Python principal, no con el entorno de interfaz.
-- `research_lab/outputs`: inferencias nuevas, no versionadas. `data/TopoGraphDataset`: revisiones humanas y referencias a los artefactos de inferencia.
+- `research_lab/lab`: interface, history, telemetry and artifact handling.
+- `research_lab/experiments`: adapters, reproducible diagnostics and M4. Mathematical modules provide reusable functions and analysis/ablation runners consuming new inference or compatible saved results. The original M4 engine is shared with Annotation Studio. See the [module inventory](EXPERIMENTS.md).
+- `research_lab/tgfv`: persistent homology and graphs/graphons. The earlier synthetic training prototype is not part of the active product; future training will use the real dataset.
+- `annotation_studio/studio`: editor, concepts, versioned storage, metrics and contributions. `engine_worker.py` runs with the main inference Python, not the GUI environment.
+- `research_lab/outputs`: new, unversioned inference results. `data/TopoGraphDataset`: human revisions and references to inference artifacts (dataset path configurable).
 
-M4 no aprende al guardar. Los pesos actuales son heurísticos. No se debe presentar el consenso como verdad ni los graphons escalonados como demostración de convergencia. Qwen se ejecuta por API de Ollama, con registros del modelo efectivo. Las pruebas automatizadas sin checkpoints validan lógica, no capacidad de reconocimiento.
+M4 does not learn when annotations are saved. Its current weights are heuristic. Consensus is not ground truth, and finite step graphons do not establish convergence. Qwen runs through the Ollama API, with effective model records. Automated tests without checkpoints validate logic, not recognition ability.
 
-Mask2Former recupera la agregación original de campos por ID, componentes conexas, soporte 1 − score normalizado del ID 0 y candidatos recortados por soporte ≥ 0.5. M4 restaura el peso histórico 0.15 del soporte y no usa nombres ni votos semánticos de Mask2Former. ID 0 como fondo es una hipótesis empírica, no una garantía ni probabilidad calibrada. Las propuestas sin correspondencia requieren revisión.
+Mask2Former uses the original field aggregation by native ID, connected components, support 1 − normalized ID-0 score and candidates clipped to support ≥ 0.5. M4 retains the historical 0.15 support weight and uses no Mask2Former class names or semantic votes. ID 0 as background is an empirical hypothesis, not a guarantee or calibrated probability. Unmatched proposals need review.

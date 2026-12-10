@@ -1,0 +1,78 @@
+{
+  "reference_date": "2026-12-09",
+  "provenance": "Local model hash cache in the project audit; not independently recalculated or provider-signed.",
+  "files": [
+    {
+      "model": "mask2former",
+      "file": "config.json",
+      "bytes": 79606,
+      "sha256": "57ab64b3dc83b18051ec0023c7a46314332e2d954085898b9e2cd2f0cf13db0c"
+    },
+    {
+      "model": "mask2former",
+      "file": "model.safetensors",
+      "bytes": 190022944,
+      "sha256": "6ea258f25b96f4eba49a1a7409993dfde720d9895e4393672c671b20d3b39cff"
+    },
+    {
+      "model": "sam3",
+      "file": null,
+      "bytes": 3450062241,
+      "sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e"
+    },
+    {
+      "model": "siglip2",
+      "file": "config.json",
+      "bytes": 253,
+      "sha256": "fe8b5fe6d5734360678fd71c11c21e1ea3364bd8598d34295d9206335973ffd7"
+    },
+    {
+      "model": "siglip2",
+      "file": "model.safetensors",
+      "bytes": 1500800904,
+      "sha256": "612923381c76ec5a9bed335d1c48827e3f2e506ac31b044b63b2031fadee6a0b"
+    },
+    {
+      "model": "siglip2",
+      "file": "preprocessor_config.json",
+      "bytes": 394,
+      "sha256": "9b36b57ebaf20f09bf4c22100ccc21877ea6bfe5aead0c00c59f8af8ccefacfc"
+    },
+    {
+      "model": "siglip2",
+      "file": "special_tokens_map.json",
+      "bytes": 636,
+      "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351"
+    },
+    {
+      "model": "siglip2",
+      "file": "tokenizer.json",
+      "bytes": 34363039,
+      "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"
+    },
+    {
+      "model": "siglip2",
+      "file": "tokenizer.model",
+      "bytes": 4241003,
+      "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+    },
+    {
+      "model": "siglip2",
+      "file": "tokenizer_config.json",
+      "bytes": 47164,
+      "sha256": "14afe629fe4959b9e0d51e1852b8d9f7ad074f90a1a7125a4fcdd17f06e78fc8"
+    },
+    {
+      "model": "mobileclip",
+      "file": null,
+      "bytes": 599764649,
+      "sha256": "a67804d1b0f07b8b9a20c1761ec0847f34660f5fa338ec70e8f3fce68ed95e54"
+    },
+    {
+      "model": "yoloe",
+      "file": null,
+      "bytes": 27803986,
+      "sha256": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3"
+    }
+  ]
+}

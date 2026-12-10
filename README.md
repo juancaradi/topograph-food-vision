@@ -19,8 +19,18 @@
   ![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC?logo=pytest&logoColor=white)
   ![Status](https://img.shields.io/badge/Status-Experimental-F59E0B)
 
-  [Overview](#overview) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Quick start](#quick-start) · [Experiments](#experimental-protocols) · [Documentation](#documentation)
+  [Overview](#overview) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Install](docs/INSTALLATION.md) · [Experiments](#experimental-protocols) · [Documentation](#documentation)
 </div>
+
+## Get started
+
+**New users: follow the [installation guide](docs/INSTALLATION.md).** It takes you from a clean Windows clone to both applications, with model downloads and local configuration at the appropriate step. You do not need to read the research documentation to install TopoGraph.
+
+- [Install and run TopoGraph](docs/INSTALLATION.md)
+- [Get the required model files](docs/MODELS.md) (for neural inference)
+- [Troubleshooting](docs/TROUBLESHOOTING.md) (only if needed)
+
+Manual annotation does not require neural weights or Ollama. Full research requires compatible hardware, provider access and authorized model weights. No Docker or WSL is required for the documented Windows setup.
 
 ## Overview
 
@@ -127,99 +137,6 @@ The local experiment store organizes registered images, run configurations, nume
 
 The lab includes image and evidence banks, experiment catalog, lineage, study planning, descriptive statistics, supervised evaluation, resource monitoring and artifact export. Tensor capture is best effort and depends on model interfaces; it is not guaranteed for every internal representation. Qwen hidden states are not exposed by the current Ollama integration. See [Scientific Experiment Store V2](docs/SCIENTIFIC_STORE_V2.md).
 
-## Quick start
-
-### 1. Prerequisites
-
-The documented native setup targets Windows and PowerShell. Install Git, 64-bit Python 3.13 (including Tcl/Tk for the desktop application), and Ollama if using the Qwen expert. Plan sufficient RAM and disk space for the selected model weights. Large models can require substantially more memory or disk-backed execution than the core software.
-
-### 2. Clone and install
-
-```powershell
-git clone https://github.com/juancaradi/topograph-food-vision.git
-Set-Location topograph-food-vision
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-& .\setup.ps1
-```
-
-The setup script creates the standard inference environment and the separate Annotation Studio environment. It installs CPU PyTorch wheels and other dependencies. It does not download neural checkpoints or install Ollama. The manual annotation editor does not require neural checkpoints or Ollama at runtime. See `annotation_studio/setup.ps1` for its separate setup.
-
-### 3. Obtain and configure the models
-
-Follow the [model registry](docs/MODELS.md) to obtain the exact assets from their providers. Some assets may require authentication, access approval or acceptance of model-specific terms. Check licenses and revisions before downloading or reusing them. The repository does not redistribute weights, datasets or Ollama model files.
-
-Copy the public template to a local configuration (if you do not already have one):
-
-```powershell
-# Run from the repository root.
-if (-not (Test-Path .\config.local.json)) {
-    Copy-Item .\config.example.json .\config.local.json
-}
-notepad .\config.local.json
-```
-
-The local configuration supports independent absolute paths for each model and for Ollama, or relative paths using the repository and model root. `config.local.json` is ignored by Git. For external Python environments and explicit config selection, see [Configuration](docs/CONFIGURATION.md).
-
-### 4. Verify the installation
-
-```powershell
-& .\.venv\Scripts\Activate.ps1
-python .\topograph_config.py --json
-& .\scripts\preflight.ps1
-& .\scripts\test.ps1
-```
-
-Preflight checks resource presence and dependency availability; it does not perform model inference or verify checkpoint identity. The optional prompt-free YOLOE checkpoint is not required for the standard pipeline.
-
-If the Qwen expert is needed and the configured Ollama server is local but not already running, start it in a separate terminal from the repository root:
-
-```powershell
-& .\scripts\start_ollama.ps1
-```
-
-Check preflight again after Ollama is available. A remote Ollama endpoint must be started independently.
-
-### 5. Launch the applications
-
-Run the following commands from the repository root in separate terminals:
-
-**Research Lab**
-
-```powershell
-& .\scripts\launch_lab.ps1
-```
-
-Open [http://127.0.0.1:8501](http://127.0.0.1:8501). Select a module, upload or select an image, configure the experiment and inspect live or historical results. For memory-intensive experiments, run experts sequentially.
-
-**Annotation Studio**
-
-```powershell
-& .\scripts\launch_studio.ps1
-```
-
-To build the Windows desktop executable locally, close the application and run from the repository root:
-
-```powershell
-& .\annotation_studio\build_exe.ps1
-```
-
-The executable is generated in `annotation_studio/dist/TopoGraph Annotation Studio/`. Keep the complete `--onedir` distribution folder. Assisted inference still requires Research Lab, a configured inference Python and local model assets. A precompiled executable is not part of the source repository.
-
-### 6. Run an experiment from the CLI
-
-From the repository root with the inference environment active:
-
-```powershell
-Push-Location .\research_lab
-python -m experiments.protocols
-python -m experiments.protocols.exp_001_sam3_image_segmentation --help
-# Replace the image path with your own authorized test image.
-python -m experiments.protocols.exp_001_sam3_image_segmentation --image "C:/path/to/food-image.webp" --concepts "rice, red beans, fried plantain, egg"
-Pop-Location
-```
-
-For migration from an existing TopoGraph installation, `setup.ps1 -ExistingPython` can use a compatible previous interpreter as a dependency constraint source, and `scripts/migrate_assets.py --source` can import existing local assets. Review the scripts and their arguments before use; there is no need to migrate assets if the configured paths already point to them.
-
 ## Repository structure
 
 ```text
@@ -257,19 +174,24 @@ M4 is a heuristic research fusion engine, not a trained supervised model. Model 
 
 ## Documentation
 
-The detailed documentation includes English and Spanish material.
+**For users** — read in this order:
 
-| Document | Contents |
+1. [Installation](docs/INSTALLATION.md): the single setup and launch procedure.
+2. [Models](docs/MODELS.md): download or import model assets when instructed by the installation guide.
+
+Optional references: [Configuration](docs/CONFIGURATION.md) for custom paths and external environments, [Troubleshooting](docs/TROUBLESHOOTING.md) for errors, and [model reference hashes](docs/MODEL_REFERENCE_SHA256.json) for checkpoint identity.
+
+**For researchers and contributors** — not required for installation:
+
+| Reference | When to use it |
 |---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Components and mathematical pipeline |
-| [Configuration](docs/CONFIGURATION.md) | Portable paths, environments and Ollama |
-| [Models](docs/MODELS.md) | Checkpoint sources and asset registry |
-| [Experiments](docs/EXPERIMENTS.md) | Protocols, CLI and module inventory |
-| [Evidence and ablations](docs/EVIDENCE_AND_ABLATIONS.md) | Tensor capture, telemetry and ablation design |
-| [Scientific Store V2](docs/SCIENTIFIC_STORE_V2.md) | Artifacts, provenance, study plans and integrity |
-| [Validation](docs/VALIDATION.md) | Historical tests and limitations |
-| [Roadmap](docs/ROADMAP.md) | Research and engineering priorities |
-| [Team workflow](docs/TEAM_WORKFLOW.md) | Issues, review and collaborative development |
+| [Architecture](docs/ARCHITECTURE.md) | Understand the implementation and mathematical pipeline |
+| [Experiments](docs/EXPERIMENTS.md) | Run and interpret the 13 protocols |
+| [Evidence and ablations](docs/EVIDENCE_AND_ABLATIONS.md) | Compare variants and inspect experimental artifacts |
+| [Scientific Store V2](docs/SCIENTIFIC_STORE_V2.md) | Manage evidence, provenance, studies and integrity |
+| [Validation](docs/VALIDATION.md) | Review historical checks and remaining limitations |
+| [Roadmap](docs/ROADMAP.md) | Plan future research and engineering |
+| [Team workflow](docs/TEAM_WORKFLOW.md) | Coordinate team work |
 
 ## Contributing and licensing
 

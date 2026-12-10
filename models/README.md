@@ -1,2 +1,3 @@
-# Modelos locales
-Los pesos no forman parte de Git. Véase `docs/MODELS.md`. Use `scripts/migrate_assets.py` para importar copias locales con SHA-256. Ollama mantiene Qwen fuera del repositorio. No redistribuir checkpoints hasta revisar los términos aplicables.
+# Local models
+
+Weights are excluded from Git. Follow the [model download guide](../docs/MODELS.md). Use `scripts/migrate_assets.py` to import local copies with SHA-256 verification when needed. Ollama manages Qwen outside the repository. Do not redistribute checkpoints without checking the applicable terms.

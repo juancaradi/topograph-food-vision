@@ -1,13 +1,13 @@
 # Roadmap
 
-| Entrega | Criterio de aceptación |
+| Deliverable | Acceptance criteria |
 |---|---|
-| Base consolidada | Arranque limpio, sin resultados antiguos; tests pasan; instalación reproducible Windows |
-| Inferencia integrada | Una imagen nueva completa los cinco expertos y M4; se registra cada etapa y salida |
-| Annotation Studio | Editar y verificar geometría y semántica, banco de conceptos, guardar y recuperar; probar EXE |
-| Dataset supervisado | Especificación de anotación, revisión humana y splits por origen, sin fuga de datos |
-| Training Engine | Baseline supervisado, pesos geométricos y semánticos aprendidos, checkpoints versionados |
-| Ablación | Comparar baseline, TDA, graphons y ambos en el mismo conjunto de prueba independiente |
-| Reentrenamiento | Revisión de nuevos ejemplos, replay, validación y rollback |
+| Consolidated base | Clean startup without old outputs; passing tests; reproducible Windows installation |
+| Integrated inference | One new image completes the five experts and M4; each stage and output is recorded |
+| Annotation Studio | Edit and verify geometry and semantics, concept bank, save and restore; test the executable |
+| Supervised dataset | Annotation specification, human review and source-based splits without leakage |
+| Training Engine | Supervised baseline, learned geometric/semantic weights and versioned checkpoints |
+| Ablation | Compare baseline, TDA, graphons and both on the same independent test set |
+| Retraining | Review new examples, replay, validation and rollback |
 
-No convertir porcentajes de pruebas de software en métricas de reconocimiento.
+Do not interpret software test pass rates as recognition metrics.

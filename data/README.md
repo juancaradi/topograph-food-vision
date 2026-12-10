@@ -1,2 +1,3 @@
-# Datos locales
-Directorio inicialmente vacío. `TopoGraphDataset/` se crea al abrir Annotation Studio. No se requiere el dataset FoodSeg103 ni tablas de calibración de IDs. Los datos y las anotaciones no se versionan automáticamente; deben contar con autorización y procedencia documentada antes de compartirlos.
+# Local data
+
+Initially empty. `TopoGraphDataset/` is created when Annotation Studio opens (or use the configured dataset location). The FoodSeg103 dataset and ID calibration tables are not required for inference. Data and annotations are not automatically versioned; authorization and documented provenance are required before sharing.

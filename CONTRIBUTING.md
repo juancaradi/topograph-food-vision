@@ -1,12 +1,12 @@
-# Contribuir a TopoGraph
+# Contributing to TopoGraph
 
-- Abrir o elegir un Issue, definir criterio de aceptación y asignar responsable antes de empezar.
-- Partir de main actualizado. Usar una rama corta `feat/123-...`, `fix/123-...`, `research/123-...` o `docs/123-...`.
-- Mantener commits pequeños, claros y revisables. No subir resultados privados, archivos de pesos, secretos ni entornos.
-- Ejecutar pruebas de núcleo (`scripts/test.ps1`) y añadir pruebas para cambios. Los experimentos reales deben guardar versión, configuración, entradas autorizadas y métricas.
-- Abrir un Pull Request con `Closes #123`, descripción de cambios, evidencia, limitaciones y pruebas. Solicitar revisión de otra persona.
-- Las modificaciones matemáticas deben documentar hipótesis, definición del descriptor, baseline y prueba de ablación; no afirmar mejoras sin datos independientes.
-- Integrar a main sólo después de revisión y CI. Usar squash merge para cambios pequeños; releases etiquetadas con Git en lugar de carpetas versionadas.
-- No modificar o eliminar datos de anotación de otra persona. Coordinar splits y política de datos antes de compartirlos.
+- Open or select an Issue, define acceptance criteria and assign an owner before starting.
+- Start from updated `main`. Use a short-lived branch such as `feat/123-...`, `fix/123-...`, `research/123-...` or `docs/123-...`.
+- Keep commits small, clear and reviewable. Do not commit private outputs, model weights, secrets or virtual environments.
+- Run `scripts/test.ps1` and add tests for changes. Real experiments must record versions, configuration, authorized inputs and metrics.
+- Open a Pull Request with `Closes #123`, a change description, evidence, limitations and tests. Request independent review.
+- Mathematical changes must document the hypothesis, descriptor definition, baseline and ablation; do not claim improvements without independent data.
+- Merge into `main` only after review and CI. Use squash merges for small changes and Git tags for releases rather than versioned directories.
+- Do not modify or remove another person's annotation data. Coordinate splits and data policy before sharing.
 
-Ver [flujo de equipo](docs/TEAM_WORKFLOW.md). Este documento no concede derechos de redistribución de código ni activos de terceros.
+See the [team workflow](docs/TEAM_WORKFLOW.md). This document does not grant redistribution rights to project code or third-party assets.

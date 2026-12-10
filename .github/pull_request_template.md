@@ -1,12 +1,12 @@
-## Objetivo
+## Objective
 Closes #
 
-## Cambios
+## Changes
 
-## Evidencia y pruebas
-- [ ] Pruebas automatizadas ejecutadas
-- [ ] Resultados y limitaciones documentados si aplica
-- [ ] No se agregaron pesos, datos privados ni secretos
-- [ ] Rutas y configuración siguen siendo portables
+## Evidence and tests
+- [ ] Automated tests executed
+- [ ] Results and limitations documented where applicable
+- [ ] No weights, private data or secrets added
+- [ ] Paths and configuration remain portable
 
-## Limitaciones / riesgos
+## Limitations / risks

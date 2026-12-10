@@ -1,120 +1,119 @@
-# Experimentos y módulos
+# Experiments and modules
 
-Los motores reutilizables viven en `research_lab/experiments/`. Los protocolos ejecutables, numerados de forma estable, están en `research_lab/experiments/protocols/`. Comparten motores, opciones y formato de resultados con Streamlit. Annotation Studio conserva `studio/engine_worker.py`.
+Reusable engines live in `research_lab/experiments/`. Stable numbered executable protocols live in `research_lab/experiments/protocols/`. They share engines, options and result formats with Streamlit. Annotation Studio retains `studio/engine_worker.py`.
 
-## Catálogo oficial de experimentos
+## Experiment catalog
 
-| ID | Script en `experiments/protocols/` | Página / finalidad | Carpeta de resultados (`outputs/`) |
+| ID | Script in `experiments/protocols/` | Page / purpose | Legacy output folder (`outputs/`) |
 |---|---|---|---|
-| 001 | `exp_001_sam3_image_segmentation.py` | SAM 3 · Segmentación de imagen | `SAM_3/` |
-| 002 | `exp_002_yoloe_image_segmentation.py` | YOLOE · Segmentación y sensibilidad | `YOLOE/` |
-| 003 | `exp_003_mask2former_food_foreground.py` | Mask2Former · Alimento y fondo | `Mask2Former/` |
-| 004 | `exp_004_qwen4_food_recognition.py` | Qwen 4 · Reconocimiento alimentario | `Qwen-VL/` |
-| 005 | `exp_005_siglip2_semantic_analysis.py` | SigLIP 2 · Análisis semántico | `SigLIP_2/` |
-| 006 | `exp_006_geometric_persistent_homology.py` | TDA geométrica | `TDA_geometrica/` |
-| 007 | `exp_007_semantic_persistent_homology.py` | TDA semántica | `TDA_semantica/` |
-| 008 | `exp_008_geometric_graphon_analysis.py` | Graphons geométricos | `Graphons_geometricos/` |
-| 009 | `exp_009_semantic_graphon_analysis.py` | Graphons semánticos | `Graphons_semanticos/` |
-| 010 | `exp_010_cross_expert_region_correspondence.py` | Correspondencia de regiones | `Correspondencia_geometrica/` |
-| 011 | `exp_011_geometric_fusion_ablation.py` | Fusión geométrica · Ablaciones | `Fusion_geometrica/` |
-| 012 | `exp_012_semantic_fusion_ablation.py` | Fusión semántica · Ablaciones | `Fusion_semantica/` |
-| 013 | `exp_013_m4_full_image_fusion.py` | M4 · Fusión integral | `M4_live/` |
+| 001 | `exp_001_sam3_image_segmentation.py` | SAM 3 · Image segmentation | `SAM_3/` |
+| 002 | `exp_002_yoloe_image_segmentation.py` | YOLOE · Segmentation and sensitivity | `YOLOE/` |
+| 003 | `exp_003_mask2former_food_foreground.py` | Mask2Former · Food and background | `Mask2Former/` |
+| 004 | `exp_004_qwen4_food_recognition.py` | Qwen 4 · Food recognition | `Qwen-VL/` |
+| 005 | `exp_005_siglip2_semantic_analysis.py` | SigLIP 2 · Semantic analysis | `SigLIP_2/` |
+| 006 | `exp_006_geometric_persistent_homology.py` | Geometric TDA | `TDA_geometrica/` |
+| 007 | `exp_007_semantic_persistent_homology.py` | Semantic TDA | `TDA_semantica/` |
+| 008 | `exp_008_geometric_graphon_analysis.py` | Geometric graphons | `Graphons_geometricos/` |
+| 009 | `exp_009_semantic_graphon_analysis.py` | Semantic graphons | `Graphons_semanticos/` |
+| 010 | `exp_010_cross_expert_region_correspondence.py` | Region correspondence | `Correspondencia_geometrica/` |
+| 011 | `exp_011_geometric_fusion_ablation.py` | Geometric fusion · Ablations | `Fusion_geometrica/` |
+| 012 | `exp_012_semantic_fusion_ablation.py` | Semantic fusion · Ablations | `Fusion_semantica/` |
+| 013 | `exp_013_m4_full_image_fusion.py` | M4 · Full fusion | `M4_live/` |
 
-La comparación de expertos se conserva como herramienta transversal de inspección, sin ID propio. «Qué sigue · M4» es la hoja de ruta. Los subexperimentos anteriores de Qwen (004A–D, reclasificación regional) y el barrido de YOLOE conservan sus claves originales en los archivos de salida. Los identificadores nuevos 006–013 son los protocolos de esta edición, no una reinterpretación retroactiva de resultados antiguos. El registro central está en `experiments/registry.py`.
+The cross-expert comparison page is a shared inspection tool without a separate ID. The UI page «Qué sigue · M4» is the roadmap. Earlier Qwen subexperiments (004A–D and regional reclassification) and the YOLOE sweep retain their original output keys. IDs 006–013 refer to the protocols in this edition and do not retroactively reinterpret older results. The central registry is `experiments/registry.py`.
 
-## Ejecutar un protocolo desde PowerShell
+## Run a protocol from PowerShell
 
-Desde `D:\GitHub\topograph-food-vision`, activar el entorno principal y entrar a `research_lab`:
+From the root of your clone, activate the main environment and enter `research_lab`. Replace the example image path with an authorized local image:
 
 ```powershell
 & .\.venv\Scripts\Activate.ps1
 cd research_lab
 python -m experiments.protocols
 python -m experiments.protocols.exp_001_sam3_image_segmentation --help
-python -m experiments.protocols.exp_001_sam3_image_segmentation --image "D:\ruta\plato.jpg" --concepts "rice, red beans, fried plantain, egg"
-python -m experiments.protocols.exp_002_yoloe_image_segmentation --image "D:\ruta\plato.jpg" --task sensitivity
-python -m experiments.protocols.exp_004_qwen4_food_recognition --image "D:\ruta\plato.jpg" --queries 004A 004B 004C 004D
+python -m experiments.protocols.exp_001_sam3_image_segmentation --image "C:/path/to/food-image.jpg" --concepts "rice, red beans, fried plantain, egg"
+python -m experiments.protocols.exp_002_yoloe_image_segmentation --image "C:/path/to/food-image.jpg" --task sensitivity
+python -m experiments.protocols.exp_004_qwen4_food_recognition --image "C:/path/to/food-image.jpg" --queries 004A 004B 004C 004D
 ```
 
-El argumento `--options <archivo.json>` permite ajustar opciones admitidas por cada motor; `--help` muestra las modalidades disponibles. Por ejemplo, una configuración de SAM 3 puede contener `{"confidence": 0.25, "size": 644}`. Los protocolos por terminal no cargan Streamlit.
+`--options <file.json>` accepts the settings supported by each engine; `--help` lists available modes. For example, SAM3 can use `{"confidence": 0.25, "size": 644}`. CLI protocols do not load Streamlit.
 
-Reutilización de una ejecución completa (sustituya `<run_id>` por la carpeta real):
+Reuse complete runs (replace `<run_id>` and the directory with the actual run location; these examples use legacy folders):
 
 ```powershell
 python -m experiments.protocols.exp_006_geometric_persistent_homology --expert sam3 --source-run ".\outputs\SAM_3\<run_id>"
 python -m experiments.protocols.exp_007_semantic_persistent_homology --source-run ".\outputs\SigLIP_2\<run_id>"
 python -m experiments.protocols.exp_011_geometric_fusion_ablation --sam3-run ".\outputs\SAM_3\<run_id>" --yoloe-run ".\outputs\YOLOE\<run_id>" --mask2former-run ".\outputs\Mask2Former\<run_id>"
 python -m experiments.protocols.exp_012_semantic_fusion_ablation --geometry-run ".\outputs\Fusion_geometrica\<run_id>" --variant tda_graphons
-python -m experiments.protocols.exp_013_m4_full_image_fusion --image "D:\ruta\plato.jpg"
+python -m experiments.protocols.exp_013_m4_full_image_fusion --image "C:/path/to/food-image.jpg"
 ```
 
-Las opciones `--image` y de reutilización son alternativas, no simultáneas. Para 011–012 una ejecución produce cuatro subdirectorios: `baseline`, `tda`, `graphons`, `tda_graphons`; no son cuatro modelos neuronales nuevos. Las fuentes deben ser completas y corresponder a los mismos píxeles. Si falta evidencia semántica regional, 012/013 ejecutan Qwen y SigLIP.
+`--image` and reuse options are alternatives, not simultaneous inputs. Protocols 011–012 each produce four variants: `baseline`, `tda`, `graphons`, `tda_graphons`. These are not four new neural models. Sources must be complete and refer to identical pixels. If regional semantic evidence is missing, 012/013 run Qwen and SigLIP.
 
-Todas las ejecuciones nuevas iniciadas desde estos protocolos o las páginas Streamlit guardan `experiment_id`, `experiment_name`, `experiment_title` y `protocol` en `job.json` y `metadata.json`. Las carpetas de resultados existentes no se renombran ni se modifican; siguen visibles en Historial. Los códigos internos de los motores y las opciones no cambian.
+New runs from protocols or Streamlit pages record `experiment_id`, `experiment_name`, `experiment_title` and `protocol` in `job.json` and `metadata.json`. Existing output folders are not renamed or modified; they remain available in History. Internal engine codes and options are unchanged.
 
-
-| Módulo | Responsabilidad |
+| Module | Responsibility |
 |---|---|
-| `sam3_yoloe_image_segmentation.py` | Segmentación por conceptos con SAM 3 y YOLOE, máscaras y puntuaciones. |
-| `mask2former_food_segmentation.py` | Regiones nativas, campo alimento/fondo, logits y embeddings. ID 0 provisional; no asigna nombres alimentarios. |
-| `qwen_siglip_image_recognition.py` | Reconocimiento global y regional con Qwen y SigLIP. |
-| `qwen_prompt_tasks.py` | Prompts de reconocimiento, descripción, localización y generación de conceptos; análisis de respuestas. |
-| `siglip_prompts_and_views.py` | Familias textuales y vistas regionales. |
-| `persistent_homology_analysis.py` | Resúmenes de persistencia, H0 y características de familias semánticas. |
-| `mask_similarity_and_persistence.py` | IoU y diagramas de persistencia de máscaras. |
-| `region_correspondence.py` | Afinidades y agrupación de propuestas entre expertos. |
-| `m4_image_fusion.py` | Inferencia integral, fusión geométrica/semántica, TDA y graphons. |
+| `sam3_yoloe_image_segmentation.py` | Concept-conditioned SAM3/YOLOE masks and scores. |
+| `mask2former_food_segmentation.py` | Native-ID regions, food/background field, logits and embeddings. ID 0 is provisional; does not assign food names. |
+| `qwen_siglip_image_recognition.py` | Global and regional Qwen/SigLIP recognition. |
+| `qwen_prompt_tasks.py` | Recognition, description, localization and concept prompts; response analysis. |
+| `siglip_prompts_and_views.py` | Text families and regional views. |
+| `persistent_homology_analysis.py` | Persistence summaries, H0 and semantic-family features. |
+| `mask_similarity_and_persistence.py` | IoU and mask persistence diagrams. |
+| `region_correspondence.py` | Affinities and cross-expert proposal grouping. |
+| `m4_image_fusion.py` | Integrated inference, geometric/semantic fusion, TDA and graphons. |
 
-## Ejecutar
+## Research Lab and M4
 
-Desde la raíz del repositorio, `& .\scripts\launch_lab.ps1` abre el laboratorio. Seleccione un experto, modo En vivo, imagen y parámetros. Los resultados se guardan en `research_lab/outputs/` y se consultan desde el historial. Los identificadores de tareas (p. ej., 004A) y las rutas de resultados no cambian.
+From the repository root, `& .\scripts\launch_lab.ps1` opens the lab. Choose an expert, live mode, image and parameters. Outputs are stored in `research_lab/outputs/` and available in History. Task identifiers (e.g. 004A) are retained.
 
-M4 desde PowerShell, con Ollama activo y el entorno principal instalado:
+M4 from PowerShell, with Ollama active and the main environment installed:
 
 ```powershell
 & .\.venv\Scripts\Activate.ps1
 cd research_lab
-python -m experiments.m4_image_fusion --image "D:\ruta\foto.jpg"
+python -m experiments.m4_image_fusion --image "C:/path/to/food-image.jpg"
 ```
 
-También se ejecuta desde Annotation Studio, que permite editar conceptos y máscaras. Las anotaciones se guardan en `data/TopoGraphDataset/`.
+M4 can also run through Annotation Studio, which supports concept and mask editing. Annotations are saved in the configured dataset directory (`data/TopoGraphDataset/` by default).
 
-Los nombres nuevos no modifican algoritmos, parámetros, pesos ni formatos de datos. Graphons se implementan en `tgfv/graphons.py` y se integran en M4. El campo alimento/fondo sigue siendo experimental y M4 no es un fusionador entrenado.
+Renaming modules does not change algorithms, parameters, weights or data formats. Graphons are implemented in `tgfv/graphons.py` and integrated into M4. The food/background field is experimental and M4 is not a trained fusion model.
 
-## Laboratorio modular: ejecución en vivo e historial
+## Modular Research Lab: live mode and history
 
-El menú conserva los cinco expertos y añade ocho páginas ejecutables: TDA geométrica, TDA semántica, graphons geométricos, graphons semánticos, correspondencia de regiones, fusión geométrica, fusión semántica y M4 integral. La página «Qué sigue · M4» sigue siendo la hoja de ruta, no la ejecución.
+The menu includes the five experts plus eight executable pages: geometric and semantic TDA, geometric and semantic graphons, region correspondence, geometric and semantic fusion, and full M4. «Qué sigue · M4» remains a roadmap page, not an execution page.
 
-| Módulo nuevo | Entradas y salidas |
+| Module | Inputs and outputs |
 |---|---|
-| `geometric_analysis.py` | Máscaras de un experto; PH cubical H0/H1 de distancia firmada, distancias bottleneck, IoU; si es Mask2Former, también PH de 1 − soporte alimento/fondo (ID 0 provisional). Graphons: mismas firmas RGB/posición que M4, muestras 16/32 con semillas 7/19, matrices, grados y densidad triangular. |
-| `semantic_analysis.py` | Embeddings normalizados de SigLIP globales o regionales; conectividad minimax por familia, H0/H1 Vietoris–Rips, diferencia H1, similitud coseno, núcleos semánticos y distancia media entre filas. No usa PCA como métrica ni inventa embeddings Qwen. |
-| `fusion_experiments.py` | Cuatro configuraciones de puntuación: baseline, TDA, graphons, TDA + graphons. Geometría: mismos segmentadores, cambia la agrupación/selección. Semántica: las mismas regiones, embeddings y votos. No interpreta IDs alimentarios de Mask2Former. |
-| `module_worker.py` | Orquestación de cada módulo en procesos independientes. Permite reutilizar ejecuciones completas y valida igualdad exacta de píxeles RGB. Copia los tensores necesarios a la ejecución nueva; registra fuentes y opciones. |
-| `lab/module_pages.py` | Historial y controles, visualización de máscaras, matrices, diagramas/barcodes/Betti, descomposición de scores, comparación de variantes, CSV, trazabilidad y log. |
+| `geometric_analysis.py` | One expert's masks; signed-distance cubical PH H0/H1, bottleneck distances, IoU; for Mask2Former also PH of 1 − food/background support (provisional ID 0). Graphons use M4's RGB/position signatures, sample sizes 16/32, seeds 7/19, matrices, degrees and triangle density. |
+| `semantic_analysis.py` | Normalized global or regional SigLIP embeddings; family minimax connectivity, Vietoris–Rips H0/H1, H1 difference, cosine similarity, semantic kernels and mean row distance. Does not use PCA as a metric or fabricate Qwen embeddings. |
+| `fusion_experiments.py` | Four scoring configurations: baseline, TDA, graphons and TDA + graphons. Geometry uses the same segmenters with different grouping/selection. Semantics uses the same regions, embeddings and votes. Does not interpret Mask2Former IDs as food labels. |
+| `module_worker.py` | Independent process orchestration; reuse of complete runs with exact RGB pixel equality checks. Copies required tensors to the new run and records sources and options. |
+| `lab/module_pages.py` | History, controls, masks, matrices, diagrams/barcodes/Betti, score breakdown, variant comparison, CSV, traceability and log. |
 
-### Flujo recomendado
+### Recommended workflow
 
-1. Cargar la misma foto y ejecutar los cinco expertos. TDA/graphons geométricos pueden reutilizar SAM 3, YOLOE o Mask2Former por separado; TDA/graphons semánticos reutilizan SigLIP global o regional (también desde M4).
-2. En correspondencia o fusión geométrica, seleccionar las tres inferencias guardadas. Sólo las salidas simples de SAM/YOLOE y Mask2Former son elegibles; un barrido de sensibilidad debe ejecutarse como prueba simple si se desea reutilizar. La alternativa «Nueva imagen» prepara las inferencias necesarias, con conceptos manuales o descubrimiento global. Los conceptos guardados se normalizan como en M4.
-3. En fusión semántica elegir la variante de geometría guardada; se ejecutan Qwen regional y SigLIP regional. También se puede reutilizar evidencia regional de un M4/fusión semántica terminados, sin inferencia neuronal nueva.
-4. En M4 elegir nueva imagen, tres segmentadores guardados o una variante de geometría guardada. Si se reutilizan máscaras fijas, los pesos del formulario afectan únicamente la fase semántica; las opciones geométricas originales quedan registradas. El flujo de una nueva imagen usa las etapas originales de M4; Annotation Studio conserva su propio modo guiado.
+1. Use the same photograph and run all five experts. Geometric TDA/graphons can reuse individual SAM3, YOLOE or Mask2Former runs; semantic TDA/graphons reuse global or regional SigLIP (including from M4).
+2. For correspondence or geometric fusion, select the three saved segmenter runs. Only simple SAM/YOLOE and Mask2Former runs are eligible; for reuse of a sensitivity setting, execute it as a simple run. The new-image alternative prepares inference with manual concepts or global discovery. Saved concepts are normalized as in M4.
+3. For semantic fusion, select a saved geometry variant; regional Qwen and SigLIP run. Regional evidence from completed M4/semantic fusion runs can also be reused without new neural inference.
+4. For M4, select a new image, three saved segmenter runs or a saved geometry variant. When masks are fixed, form weights affect only the semantic phase; original geometric options are recorded. The new-image flow uses the original M4 stages. Annotation Studio keeps its guided mode.
 
-### Interpretación y limitaciones
+### Interpretation and limitations
 
-- Baseline geométrico = 0.85 × acuerdo + 0.15 × soporte alimento/fondo; correspondencia espacial sin ponderación TDA/graphon. Baseline semántico = 0.75 × coseno relativo + 0.15 × voto Qwen + 0.10 × voto segmentadores. Los otros tres casos activan respectivamente TDA, graphons, o ambos; no son modelos entrenados.
-- Las cuatro variantes geométricas recalculan descriptores y correspondencias incluso con peso cero. Tiempo de ejecución es el de ese procedimiento, no un benchmark del coste marginal de activar TDA. Las variantes semánticas reutilizan los mismos descriptores.
-- Los nombres Rxx no son identificadores estables entre agrupaciones geométricas. Se compara cobertura, solapamiento e IoU de la unión, no etiquetas por ID. El IoU de unión respecto al baseline no es precisión contra verdad de terreno; IoU de dos conjuntos vacíos vale 1 por convención.
-- El campo alimento/fondo y su umbral se conservan. Las gráficas de filtración binaria usan distancia firmada; el campo continuo de M2F se analiza con 1 − F (subnivel). Los descriptores topológicos tienen resolución limitada. Las clases esenciales se presentan por separado.
-- Los graphons son núcleos escalonados finitos; no hay demostración de convergencia ni métrica de corte. El modo conjunto actual combina scores TDA y graphon, no aplica automáticamente PH sobre la métrica de filas del graphon.
-- Las métricas son descriptivas, no calibradas. El siguiente paso científico es evaluación contra anotaciones independientes, ablation de extremo a extremo con geometría cambiante y entrenamiento. No se copian resultados antiguos ni se modifica ningún peso.
+- Geometric baseline = 0.85 × agreement + 0.15 × food/background support; spatial correspondence without TDA/graphon weighting. Semantic baseline = 0.75 × relative cosine + 0.15 × Qwen vote + 0.10 × segmenter vote. The other three cases activate TDA, graphons or both; none is a trained model.
+- All four geometric variants recompute descriptors and correspondence even at zero weight. Runtime measures this procedure, not the marginal cost of enabling TDA. Semantic variants reuse descriptors.
+- Rxx names are not stable IDs across geometric groupings. Compare coverage, overlap and union IoU, not labels by ID. Union IoU against a baseline is not accuracy against ground truth; IoU of two empty sets is conventionally 1.
+- The food/background field and threshold are retained. Binary filtration plots use signed distance; the continuous Mask2Former field is analyzed with sublevels of 1 − F. Topological descriptors have limited resolution. Essential classes are reported separately.
+- Graphons are finite step kernels; neither convergence nor a cut metric is established. The combined mode combines TDA and graphon scores, rather than automatically applying PH to a graphon row metric.
+- Metrics are descriptive, not calibrated. Next scientific steps are independent annotation evaluation, end-to-end ablation with changing geometry and training. Old results are not copied and model weights are not modified by these protocols.
 
-Cada página guarda sus propias ejecuciones en `research_lab/outputs/{TDA_geometrica,TDA_semantica,Graphons_geometricos,Graphons_semanticos,Correspondencia_geometrica,Fusion_geometrica,Fusion_semantica,M4_live}/<run_id>/`. `job.json`, `metadata.json`, `options.json`, `execution.log` y los CSV/NPZ/PNG permiten inspeccionar y repetir el trabajo. No se versionan los resultados en Git. Para ejecutar un job desde CLI, desde `research_lab`: `python -m experiments.module_worker --job <ruta-job.json>` (usar un directorio de salida nuevo en el job para no sobrescribir una ejecución).
+Each page records runs, with `job.json`, `metadata.json`, `options.json`, `execution.log` and CSV/NPZ/PNG artifacts for inspection and repetition. The historical directories include `research_lab/outputs/{TDA_geometrica,TDA_semantica,Graphons_geometricos,Graphons_semanticos,Correspondencia_geometrica,Fusion_geometrica,Fusion_semantica,M4_live}/<run_id>/`. Results are excluded from Git. From `research_lab`, a job can run with `python -m experiments.module_worker --job <path-to-job.json>`; configure a new output directory to avoid overwriting a run.
 
 ## Reproducible evidence and subset suites
 
-See [EVIDENCE_AND_ABLATIONS.md](EVIDENCE_AND_ABLATIONS.md) for output schemas, 28 geometric and 39 conditional semantic configurations, figures and reviewed-reference evaluation.
+See [Evidence and ablations](EVIDENCE_AND_ABLATIONS.md) for output schemas, 28 geometric and 39 conditional semantic configurations, figures and reviewed-reference evaluation.
 
 ## Output paths (V2)
 
-The numbered protocol names are now the canonical directory names under `research_lab/outputs/experiments/`. Examples elsewhere in this document using old bucket names refer to the legacy layout; those folders are still supported. See [Scientific Store V2](SCIENTIFIC_STORE_V2.md).
+Numbered protocol names are the canonical directories under `research_lab/outputs/experiments/`. Older bucket names in examples refer to the legacy layout, which remains supported. See [Scientific Store V2](SCIENTIFIC_STORE_V2.md).
